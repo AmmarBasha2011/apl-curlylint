@@ -1,0 +1,20 @@
+{
+  "name": "curlylint",
+  "package": "curlylint",
+  "version": "1.0.0",
+  "title": "مكتبة curlylint للغة APL",
+  "description": "مكتبة curlylint للغة APL. كلمات عربية للغة APL تلف حزمة curlylint.",
+  "entry": "curlylint_funcs.py",
+  "license": "PSF-2.0",
+  "python": ">=3.9",
+  "requires": [
+    "curlylint"
+  ],
+  "libraries": [],
+  "keywords": [
+    "apl",
+    "arabic",
+    "curlylint"
+  ],
+  "homepage": "https://github.com/AmmarBasha2011/apl-curlylint"
+}

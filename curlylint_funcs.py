@@ -1,0 +1,268 @@
+"""مولّد تلقائياً — مكتبة curlylint لـ APL.
+
+مكتبة curlylint للغة APL.
+
+كل الأسماء وُلّدت آلياً من معرّفات الحزمة الحقيقية curlylint، وتُرجم كل اسم إلى مسار
+Python كامل. كل عنصر يشير إلى كائن Python حقيقي في الحزمة.
+"""
+
+import re
+
+CURLYLINT_FUNCS = {
+    "كورليلينت_إعداد_اقرأ_بيبروجيكت_تومل": "curlylint.config.read_pyproject_toml",
+    "كورليلينت_إعداد_بارس_بيبروجيكت_تومل": "curlylint.config.parse_pyproject_toml",
+    "كورليلينت_إعداد_جد_بيبروجيكت_تومل": "curlylint.config.find_pyproject_toml",
+    "كورليلينت_إعداد_جين_تيمبلات_فيليس_ين_دير": "curlylint.config.gen_template_files_in_dir",
+    "كورليلينت_إعداد_فرّغ_تومل_إعداد": "curlylint.config.dump_toml_config",
+    "كورليلينت_است_اتريبوت": "curlylint.ast.Attribute",
+    "كورليلينت_است_جينجا": "curlylint.ast.Jinja",
+    "كورليلينت_است_جينجا_تاج": "curlylint.ast.JinjaTag",
+    "كورليلينت_است_جينجا_فاريابل": "curlylint.ast.JinjaVariable",
+    "كورليلينت_است_جينجا_كومينت": "curlylint.ast.JinjaComment",
+    "كورليلينت_است_جينجا_وبتيونال_كونتينير": "curlylint.ast.JinjaOptionalContainer",
+    "كورليلينت_است_جينجا_يليمينت": "curlylint.ast.JinjaElement",
+    "كورليلينت_است_جينجا_يليمينت_جزء": "curlylint.ast.JinjaElementPart",
+    "كورليلينت_است_سلاش": "curlylint.ast.Slash",
+    "كورليلينت_است_كلوسينج_تاج": "curlylint.ast.ClosingTag",
+    "كورليلينت_است_كومينت": "curlylint.ast.Comment",
+    "كورليلينت_است_لوكاتيون": "curlylint.ast.Location",
+    "كورليلينت_است_نص": "curlylint.ast.String",
+    "كورليلينت_است_نود": "curlylint.ast.Node",
+    "كورليلينت_است_وبينينج_تاج": "curlylint.ast.OpeningTag",
+    "كورليلينت_است_يليمينت": "curlylint.ast.Element",
+    "كورليلينت_است_ينتيجير": "curlylint.ast.Integer",
+    "كورليلينت_است_ينتيربولاتيد": "curlylint.ast.Interpolated",
+    "كورليلينت_است_ينتيربولاتيد_أساس": "curlylint.ast.InterpolatedBase",
+    "كورليلينت_بارس_تيست_تيست_بارسير": "curlylint.parse_test.TestParser",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_اترس": "curlylint.parse_test.TestParser.test_attrs",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_اتريبوت": "curlylint.parse_test.TestParser.test_attribute",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_اتريبوت_قيمة": "curlylint.parse_test.TestParser.test_attribute_value",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_تاج_اسم": "curlylint.parse_test.TestParser.test_tag_name",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_جينجا_بلوكس": "curlylint.parse_test.TestParser.test_jinja_blocks",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_جينجا_كوستوم_تاج_افتح_أغلق_كونفيجوريد": "curlylint.parse_test.TestParser.test_jinja_custom_tag_open_close_configured",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_جينجا_كوستوم_تاج_افتح_أغلق_كونفيجوريد_ديبريكاتيد": "curlylint.parse_test.TestParser.test_jinja_custom_tag_open_close_configured_deprecated",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_جينجا_كوستوم_تاج_افتح_أغلق_ونكونفيجوريد": "curlylint.parse_test.TestParser.test_jinja_custom_tag_open_close_unconfigured",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_جينجا_كوستوم_تاج_افتح_ميدل_أغلق": "curlylint.parse_test.TestParser.test_jinja_custom_tag_open_middle_close",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_جينجا_كوستوم_تاج_افتح_ميدل_أغلق_ونكونفيجوريد": "curlylint.parse_test.TestParser.test_jinja_custom_tag_open_middle_close_unconfigured",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_جينجا_كوستوم_تاج_سيلف_كلوسينج": "curlylint.parse_test.TestParser.test_jinja_custom_tag_self_closing",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_جينجا_كومينت": "curlylint.parse_test.TestParser.test_jinja_comment",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_جينجا_وهيتيسباك_كونترولس": "curlylint.parse_test.TestParser.test_jinja_whitespace_controls",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_دوكتيب": "curlylint.parse_test.TestParser.test_doctype",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_راو_نص_يليمينتس": "curlylint.parse_test.TestParser.test_raw_text_elements",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_سيلف_كلوسينج_يليمينتس": "curlylint.parse_test.TestParser.test_self_closing_elements",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_كامل_دوكومينت": "curlylint.parse_test.TestParser.test_whole_document",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_كلوسينج_تاج": "curlylint.parse_test.TestParser.test_closing_tag",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_كومينت": "curlylint.parse_test.TestParser.test_comment",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_وبتيونال_كونتينير": "curlylint.parse_test.TestParser.test_optional_container",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_وبينينج_تاج": "curlylint.parse_test.TestParser.test_opening_tag",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_وبينينج_تاج_اتريبوتيس_نو_سباك": "curlylint.parse_test.TestParser.test_opening_tag_attributes_no_space",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_وبينينج_تاج_جينجا_بلوك_اتريبوتيس_وهيتيسباك_بعد": "curlylint.parse_test.TestParser.test_opening_tag_jinja_block_attributes_whitespace_after",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_وبينينج_تاج_جينجا_بلوك_اتريبوتيس_وهيتيسباك_قبل_37": "curlylint.parse_test.TestParser.test_opening_tag_jinja_block_attributes_whitespace_before_37",
+    "كورليلينت_بارس_تيست_تيست_بارسير_تيست_يليمينت": "curlylint.parse_test.TestParser.test_element",
+    "كورليلينت_بارس_تيست_تيست_وتيل": "curlylint.parse_test.TestUtil",
+    "كورليلينت_بارس_تيست_تيست_وتيل_تيست_دومي_لوكاتيون": "curlylint.parse_test.TestUtil.test_dummy_location",
+    "كورليلينت_بارس_تيست_دومي_لوكاتيون": "curlylint.parse_test.DummyLocation",
+    "كورليلينت_بارس_تيست_ويث_دومي_لوكاتيونس": "curlylint.parse_test.with_dummy_locations",
+    "كورليلينت_بارس_كومبين_لوكاتيونس": "curlylint.parse.combine_locations",
+    "كورليلينت_بارس_لوكات": "curlylint.parse.locate",
+    "كورليلينت_بارس_ماك_اتريبوت_بارسير": "curlylint.parse.make_attribute_parser",
+    "كورليلينت_بارس_ماك_اتريبوت_قيمة_بارسير": "curlylint.parse.make_attribute_value_parser",
+    "كورليلينت_بارس_ماك_اتريبوتيس_بارسير": "curlylint.parse.make_attributes_parser",
+    "كورليلينت_بارس_ماك_بارسير": "curlylint.parse.make_parser",
+    "كورليلينت_بارس_ماك_جينجا_بارسير": "curlylint.parse.make_jinja_parser",
+    "كورليلينت_بارس_ماك_جينجا_تاج_بارسير": "curlylint.parse.make_jinja_tag_parser",
+    "كورليلينت_بارس_ماك_جينجا_تاج_ليك_بارسير": "curlylint.parse.make_jinja_tag_like_parser",
+    "كورليلينت_بارس_ماك_جينجا_وبتيونال_كونتينير_بارسير": "curlylint.parse.make_jinja_optional_container_parser",
+    "كورليلينت_بارس_ماك_جينجا_يليمينت_بارسير": "curlylint.parse.make_jinja_element_parser",
+    "كورليلينت_بارس_ماك_جينجا_يليمينت_جزء_بارسير": "curlylint.parse.make_jinja_element_part_parser",
+    "كورليلينت_بارس_ماك_راو_نص_يليمينت_بارسير": "curlylint.parse.make_raw_text_element_parser",
+    "كورليلينت_بارس_ماك_كلوسينج_تاج_بارسير": "curlylint.parse.make_closing_tag_parser",
+    "كورليلينت_بارس_ماك_كوتيد_نص_اتريبوت_بارسير": "curlylint.parse.make_quoted_string_attribute_parser",
+    "كورليلينت_بارس_ماك_كونتينير_يليمينت_بارسير": "curlylint.parse.make_container_element_parser",
+    "كورليلينت_بارس_ماك_وبينينج_تاج_بارسير": "curlylint.parse.make_opening_tag_parser",
+    "كورليلينت_بارس_ماك_يليمينت_بارسير": "curlylint.parse.make_element_parser",
+    "كورليلينت_بارس_ونتيل": "curlylint.parse.until",
+    "كورليلينت_بارس_ينتيربولاتيد": "curlylint.parse.interpolated",
+    "كورليلينت_تشيك_تشيك_رول": "curlylint.check.check_rule",
+    "كورليلينت_تشيك_تشيك_فيليس": "curlylint.check.check_files",
+    "كورليلينت_تشيك_تشيك_ملف": "curlylint.check.check_file",
+    "كورليلينت_تشيك_نود_بويلد_تري": "curlylint.check_node.build_tree",
+    "كورليلينت_تشيك_نود_تشيك_نود": "curlylint.check_node.CheckNode",
+    "كورليلينت_تيمبلات_تاجس_بارام_تيمبلات_تاجس_بارام_نوع": "curlylint.template_tags_param.TemplateTagsParamType",
+    "كورليلينت_تيمبلات_تاجس_بارام_تيمبلات_تاجس_بارام_نوع_كونفيرت": "curlylint.template_tags_param.TemplateTagsParamType.convert",
+    "كورليلينت_رول_بارام_رول_بارام_نوع": "curlylint.rule_param.RuleParamType",
+    "كورليلينت_رول_بارام_رول_بارام_نوع_كونفيرت": "curlylint.rule_param.RuleParamType.convert",
+    "كورليلينت_روليس_اريا_رول_اريا_رول_اريا_رول": "curlylint.rules.aria_role.aria_role.aria_role",
+    "كورليلينت_روليس_اريا_رول_اريا_رول_تيست_تيست_رول": "curlylint.rules.aria_role.aria_role_test.TestRule",
+    "كورليلينت_روليس_اريا_رول_اريا_رول_تيست_تيست_رول_تيست_تيمبلات_ينتيربولاتيون": "curlylint.rules.aria_role.aria_role_test.TestRule.test_template_interpolation",
+    "كورليلينت_روليس_اريا_رول_اريا_رول_تيست_تيست_رول_تيست_رول_دويس_نوت_طابق_بروفيديد_خيارات": "curlylint.rules.aria_role.aria_role_test.TestRule.test_role_does_not_match_provided_options",
+    "كورليلينت_روليس_اريا_رول_اريا_رول_تيست_تيست_رول_تيست_رول_مطابقات_بروفيديد_خيارات": "curlylint.rules.aria_role.aria_role_test.TestRule.test_role_matches_provided_options",
+    "كورليلينت_روليس_اريا_رول_اريا_رول_تيست_تيست_رول_تيست_سكيبس": "curlylint.rules.aria_role.aria_role_test.TestRule.test_skips",
+    "كورليلينت_روليس_اريا_رول_اريا_رول_تيست_تيست_رول_تيست_سينجل_كوتيس": "curlylint.rules.aria_role.aria_role_test.TestRule.test_single_quotes",
+    "كورليلينت_روليس_اريا_رول_اريا_رول_تيست_تيست_رول_تيست_فاليد_رول_بروفيديد": "curlylint.rules.aria_role.aria_role_test.TestRule.test_valid_role_provided",
+    "كورليلينت_روليس_اريا_رول_اريا_رول_تيست_تيست_رول_تيست_مولتيبل_اتريبوتيس": "curlylint.rules.aria_role.aria_role_test.TestRule.test_multiple_attributes",
+    "كورليلينت_روليس_اريا_رول_اريا_رول_تيست_تيست_رول_تيست_نو_كوتيس": "curlylint.rules.aria_role.aria_role_test.TestRule.test_no_quotes",
+    "كورليلينت_روليس_اريا_رول_اريا_رول_تيست_تيست_رول_تيست_ينفاليد_رول": "curlylint.rules.aria_role.aria_role_test.TestRule.test_invalid_role",
+    "كورليلينت_روليس_اريا_رول_اريا_رول_تيست_تيست_رول_رول": "curlylint.rules.aria_role.aria_role_test.TestRule.rule",
+    "كورليلينت_روليس_اريا_رول_اريا_رول_جد_رول_يرورس": "curlylint.rules.aria_role.aria_role.find_role_errors",
+    "كورليلينت_روليس_تابينديكس_نو_بوسيتيف_تابينديكس_نو_بوسيتيف_تابينديكس_نو_بوسيتيف": "curlylint.rules.tabindex_no_positive.tabindex_no_positive.tabindex_no_positive",
+    "كورليلينت_روليس_تابينديكس_نو_بوسيتيف_تابينديكس_نو_بوسيتيف_تيست_تيست_رول": "curlylint.rules.tabindex_no_positive.tabindex_no_positive_test.TestRule",
+    "كورليلينت_روليس_تابينديكس_نو_بوسيتيف_تابينديكس_نو_بوسيتيف_تيست_تيست_رول_تيست_بوسيتيف_قيم_ار_بروبليماتيك": "curlylint.rules.tabindex_no_positive.tabindex_no_positive_test.TestRule.test_positive_values_are_problematic",
+    "كورليلينت_روليس_تابينديكس_نو_بوسيتيف_تابينديكس_نو_بوسيتيف_تيست_تيست_رول_تيست_سكيبس": "curlylint.rules.tabindex_no_positive.tabindex_no_positive_test.TestRule.test_skips",
+    "كورليلينت_روليس_تابينديكس_نو_بوسيتيف_تابينديكس_نو_بوسيتيف_تيست_تيست_رول_تيست_نو_تابينديكس_اتريبوت_–_ريلي_عند_ث_وردير_من_يليمينتس": "curlylint.rules.tabindex_no_positive.tabindex_no_positive_test.TestRule.test_no_tabindex_attribute_\u2013_rely_on_the_order_of_elements",
+    "كورليلينت_روليس_تابينديكس_نو_بوسيتيف_تابينديكس_نو_بوسيتيف_تيست_تيست_رول_تيست_نوت_ريكومينديد_بوت_فاليد": "curlylint.rules.tabindex_no_positive.tabindex_no_positive_test.TestRule.test_not_recommended_but_valid",
+    "كورليلينت_روليس_تابينديكس_نو_بوسيتيف_تابينديكس_نو_بوسيتيف_تيست_تيست_رول_تيست_وس_1_وهير_ابروبريات_سو_يليمينتس_كان_بروجراماتيكالي_ريسيف_فوكوس": "curlylint.rules.tabindex_no_positive.tabindex_no_positive_test.TestRule.test_use_-1_where_appropriate,_so_elements_can_programmatically_receive_focus",
+    "كورليلينت_روليس_تابينديكس_نو_بوسيتيف_تابينديكس_نو_بوسيتيف_تيست_تيست_رول_رول": "curlylint.rules.tabindex_no_positive.tabindex_no_positive_test.TestRule.rule",
+    "كورليلينت_روليس_تابينديكس_نو_بوسيتيف_تابينديكس_نو_بوسيتيف_جد_فاليد": "curlylint.rules.tabindex_no_positive.tabindex_no_positive.find_valid",
+    "كورليلينت_روليس_دجانجو_فورمس_رينديرينج_دجانجو_فورمس_رينديرينج_تيست_تيست_رول": "curlylint.rules.django_forms_rendering.django_forms_rendering_test.TestRule",
+    "كورليلينت_روليس_دجانجو_فورمس_رينديرينج_دجانجو_فورمس_رينديرينج_تيست_تيست_رول_تيست_اس_ب_كان_بي_الويد": "curlylint.rules.django_forms_rendering.django_forms_rendering_test.TestRule.test_as_p_can_be_allowed",
+    "كورليلينت_روليس_دجانجو_فورمس_رينديرينج_دجانجو_فورمس_رينديرينج_تيست_تيست_رول_تيست_ديسالوس_اس_ب_تو": "curlylint.rules.django_forms_rendering.django_forms_rendering_test.TestRule.test_disallows_as_p_too",
+    "كورليلينت_روليس_دجانجو_فورمس_رينديرينج_دجانجو_فورمس_رينديرينج_تيست_تيست_رول_تيست_ديسالوس_اس_تابل": "curlylint.rules.django_forms_rendering.django_forms_rendering_test.TestRule.test_disallows_as_table",
+    "كورليلينت_روليس_دجانجو_فورمس_رينديرينج_دجانجو_فورمس_رينديرينج_تيست_تيست_رول_تيست_ديسالوس_اس_ول_تو": "curlylint.rules.django_forms_rendering.django_forms_rendering_test.TestRule.test_disallows_as_ul_too",
+    "كورليلينت_روليس_دجانجو_فورمس_رينديرينج_دجانجو_فورمس_رينديرينج_تيست_تيست_رول_تيست_ريندير_ا_سينجل_فيلد_مانوالي": "curlylint.rules.django_forms_rendering.django_forms_rendering_test.TestRule.test_render_a_single_field_manually",
+    "كورليلينت_روليس_دجانجو_فورمس_رينديرينج_دجانجو_فورمس_رينديرينج_تيست_تيست_رول_رول": "curlylint.rules.django_forms_rendering.django_forms_rendering_test.TestRule.rule",
+    "كورليلينت_روليس_دجانجو_فورمس_رينديرينج_دجانجو_فورمس_رينديرينج_جد_فاليد": "curlylint.rules.django_forms_rendering.django_forms_rendering.find_valid",
+    "كورليلينت_روليس_دجانجو_فورمس_رينديرينج_دجانجو_فورمس_رينديرينج_دجانجو_فورمس_رينديرينج": "curlylint.rules.django_forms_rendering.django_forms_rendering.django_forms_rendering",
+    "كورليلينت_روليس_رول_تيست_كاس_روليس_تيست_ميتا": "curlylint.rules.rule_test_case.RulesTestMeta",
+    "كورليلينت_روليس_ميتا_فيوبورت_ميتا_فيوبورت_تيست_تيست_رول": "curlylint.rules.meta_viewport.meta_viewport_test.TestRule",
+    "كورليلينت_روليس_ميتا_فيوبورت_ميتا_فيوبورت_تيست_تيست_رول_تيست_دويس_نوت_وس_وسير_سكالابل_نو": "curlylint.rules.meta_viewport.meta_viewport_test.TestRule.test_does_not_use_user-scalable=no",
+    "كورليلينت_روليس_ميتا_فيوبورت_ميتا_فيوبورت_تيست_تيست_رول_تيست_سكيبس": "curlylint.rules.meta_viewport.meta_viewport_test.TestRule.test_skips",
+    "كورليلينت_روليس_ميتا_فيوبورت_ميتا_فيوبورت_تيست_تيست_رول_تيست_ماكسيموم_سكال_ابوف_2_هل_الويد": "curlylint.rules.meta_viewport.meta_viewport_test.TestRule.test_maximum-scale_above_2_is_allowed",
+    "كورليلينت_روليس_ميتا_فيوبورت_ميتا_فيوبورت_تيست_تيست_رول_تيست_ماكسيموم_سكال_عند_2_هل_الويد": "curlylint.rules.meta_viewport.meta_viewport_test.TestRule.test_maximum-scale_at_2_is_allowed",
+    "كورليلينت_روليس_ميتا_فيوبورت_ميتا_فيوبورت_تيست_تيست_رول_تيست_ماكسيموم_سكال_ليس_ثان_2_عند_ونريلاتيد_ميتا": "curlylint.rules.meta_viewport.meta_viewport_test.TestRule.test_maximum-scale_less_than_2_on_unrelated_meta",
+    "كورليلينت_روليس_ميتا_فيوبورت_ميتا_فيوبورت_تيست_تيست_رول_تيست_ماكسيموم_سكال_ليس_ثان_2_هل_نوت_الويد": "curlylint.rules.meta_viewport.meta_viewport_test.TestRule.test_maximum-scale_less_than_2_is_not_allowed",
+    "كورليلينت_روليس_ميتا_فيوبورت_ميتا_فيوبورت_تيست_تيست_رول_تيست_وسير_كالابل_نو_عند_ونريلاتيد_ميتا": "curlylint.rules.meta_viewport.meta_viewport_test.TestRule.test_user-calable=no_on_unrelated_meta",
+    "كورليلينت_روليس_ميتا_فيوبورت_ميتا_فيوبورت_تيست_تيست_رول_تيست_وسير_كالابل_نو_هل_نوت_الويد": "curlylint.rules.meta_viewport.meta_viewport_test.TestRule.test_user-calable=no_is_not_allowed",
+    "كورليلينت_روليس_ميتا_فيوبورت_ميتا_فيوبورت_تيست_تيست_رول_رول": "curlylint.rules.meta_viewport.meta_viewport_test.TestRule.rule",
+    "كورليلينت_روليس_ميتا_فيوبورت_ميتا_فيوبورت_جد_فاليد": "curlylint.rules.meta_viewport.meta_viewport.find_valid",
+    "كورليلينت_روليس_ميتا_فيوبورت_ميتا_فيوبورت_ميتا_فيوبورت": "curlylint.rules.meta_viewport.meta_viewport.meta_viewport",
+    "كورليلينت_روليس_نو_اوتوفوكوس_نو_اوتوفوكوس_تيست_تيست_رول": "curlylint.rules.no_autofocus.no_autofocus_test.TestRule",
+    "كورليلينت_روليس_نو_اوتوفوكوس_نو_اوتوفوكوس_تيست_تيست_رول_تيست_اوتوفوكوس_بريسينت": "curlylint.rules.no_autofocus.no_autofocus_test.TestRule.test_autofocus_present",
+    "كورليلينت_روليس_نو_اوتوفوكوس_نو_اوتوفوكوس_تيست_تيست_رول_تيست_سكيبس": "curlylint.rules.no_autofocus.no_autofocus_test.TestRule.test_skips",
+    "كورليلينت_روليس_نو_اوتوفوكوس_نو_اوتوفوكوس_تيست_تيست_رول_تيست_نو_اوتوفوكوس_اتريبوت": "curlylint.rules.no_autofocus.no_autofocus_test.TestRule.test_no_autofocus_attribute",
+    "كورليلينت_روليس_نو_اوتوفوكوس_نو_اوتوفوكوس_تيست_تيست_رول_رول": "curlylint.rules.no_autofocus.no_autofocus_test.TestRule.rule",
+    "كورليلينت_روليس_نو_اوتوفوكوس_نو_اوتوفوكوس_جد_فاليد": "curlylint.rules.no_autofocus.no_autofocus.find_valid",
+    "كورليلينت_روليس_نو_اوتوفوكوس_نو_اوتوفوكوس_نو_اوتوفوكوس": "curlylint.rules.no_autofocus.no_autofocus.no_autofocus",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول_تيست_تشيك_لانج_هل_بريسينت": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule.test_check_lang_is_present",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول_تيست_تيمبلات_ينتيربولاتيون": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule.test_template_interpolation",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول_تيست_تيمبلات_ينتيربولاتيون_ويث_ا_ديفينيد_لانجواج": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule.test_template_interpolation_with_a_defined_language",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول_تيست_سكيبس": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule.test_skips",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول_تيست_سينجل_كوتيس": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule.test_single_quotes",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول_تيست_كوريكت_لانجواج": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule.test_correct_language",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول_تيست_كوريكت_لانجواج_مولتيبل_خيارات": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule.test_correct_language,_multiple_options",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول_تيست_مولتيبل_اتريبوتيس": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule.test_multiple_attributes",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول_تيست_مولتيبل_اتريبوتيس_ميسينج": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule.test_multiple_attributes,_missing",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول_تيست_ميسينج": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule.test_missing",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول_تيست_نو_كوتيس": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule.test_no_quotes",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول_تيست_ورونج_لانجواج": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule.test_wrong_language",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول_تيست_ورونج_لانجواج_مولتيبل_خيارات": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule.test_wrong_language,_multiple_options",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_تيست_تيست_رول_رول": "curlylint.rules.html_has_lang.html_has_lang_test.TestRule.rule",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_جد_فاليد": "curlylint.rules.html_has_lang.html_has_lang.find_valid",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_هتمل_يملك_لانج": "curlylint.rules.html_has_lang.html_has_lang.html_has_lang",
+    "كورليلينت_روليس_يماج_الت_يماج_الت_تيست_تيست_رول": "curlylint.rules.image_alt.image_alt_test.TestRule",
+    "كورليلينت_روليس_يماج_الت_يماج_الت_تيست_تيست_رول_تيست_تشيك_الت_هل_بريسينت": "curlylint.rules.image_alt.image_alt_test.TestRule.test_check_alt_is_present",
+    "كورليلينت_روليس_يماج_الت_يماج_الت_تيست_تيست_رول_تيست_سكيبس": "curlylint.rules.image_alt.image_alt_test.TestRule.test_skips",
+    "كورليلينت_روليس_يماج_الت_يماج_الت_تيست_تيست_رول_تيست_سوبورتس_تيمبلات_سينتاكس_اراوند_وثير_اتريبوتيس_57": "curlylint.rules.image_alt.image_alt_test.TestRule.test_supports_template_syntax_around_other_attributes_(#57)",
+    "كورليلينت_روليس_يماج_الت_يماج_الت_تيست_تيست_رول_تيست_ميسينج": "curlylint.rules.image_alt.image_alt_test.TestRule.test_missing",
+    "كورليلينت_روليس_يماج_الت_يماج_الت_تيست_تيست_رول_تيست_يمبتي_الت_هل_فين_تو": "curlylint.rules.image_alt.image_alt_test.TestRule.test_empty_alt_is_fine_too",
+    "كورليلينت_روليس_يماج_الت_يماج_الت_تيست_تيست_رول_رول": "curlylint.rules.image_alt.image_alt_test.TestRule.rule",
+    "كورليلينت_روليس_يماج_الت_يماج_الت_جد_فاليد": "curlylint.rules.image_alt.image_alt.find_valid",
+    "كورليلينت_روليس_يماج_الت_يماج_الت_يماج_الت": "curlylint.rules.image_alt.image_alt.image_alt",
+    "كورليلينت_روليس_يندينت_يندينت_ترونكات": "curlylint.rules.indent.indent.truncate",
+    "كورليلينت_روليس_يندينت_يندينت_تشيك_تاب_فقط_يندينت": "curlylint.rules.indent.indent.check_tab_only_indent",
+    "كورليلينت_روليس_يندينت_يندينت_تشيك_سباك_فقط_يندينت": "curlylint.rules.indent.indent.check_space_only_indent",
+    "كورليلينت_روليس_يندينت_يندينت_تشيك_يندينتاتيون": "curlylint.rules.indent.indent.check_indentation",
+    "كورليلينت_روليس_يندينت_يندينت_جلب_سطر_بيجينينج": "curlylint.rules.indent.indent.get_line_beginning",
+    "كورليلينت_روليس_يندينت_يندينت_جلب_يندينت_ليفيل": "curlylint.rules.indent.indent.get_indent_level",
+    "كورليلينت_روليس_يندينت_يندينت_يحتوي_يكسكلوسيفيلي": "curlylint.rules.indent.indent.contains_exclusively",
+    "كورليلينت_روليس_يندينت_يندينت_يندينت": "curlylint.rules.indent.indent.indent",
+    "كورليلينت_ريبورت_ريبورت": "curlylint.report.Report",
+    "كورليلينت_ريبورت_ريبورت_برينت_يسويس": "curlylint.report.Report.print_issues",
+    "كورليلينت_ريبورت_ريبورت_مسار_يجنوريد": "curlylint.report.Report.path_ignored",
+    "كورليلينت_فورماتيرس_جسون_فورمات_جسون": "curlylint.formatters.json.format_json",
+    "كورليلينت_فورماتيرس_ستيليش_فورمات_ستيليش": "curlylint.formatters.stylish.format_stylish",
+    "كورليلينت_فورماتيرس_كومباكت_فورمات_كومباكت": "curlylint.formatters.compact.format_compact",
+    "كورليلينت_كلي_باتش_كليك": "curlylint.cli.patch_click",
+    "كورليلينت_كلي_باتشيد_مين": "curlylint.cli.patched_main",
+    "كورليلينت_كلي_تيست_تيست_CLI": "curlylint.cli_test.TestCLI",
+    "كورليلينت_كلي_تيست_تيست_CLI_تيست_تيمبلات_تاجس_فاليداتيون_فيل_نو_نيستينج": "curlylint.cli_test.TestCLI.test_template_tags_validation_fail_no_nesting",
+    "كورليلينت_كلي_تيست_تيست_CLI_تيست_تيمبلات_تاجس_كلي_كونفيجوريد": "curlylint.cli_test.TestCLI.test_template_tags_cli_configured",
+    "كورليلينت_كلي_تيست_تيست_CLI_تيست_تيمبلات_تاجس_كلي_ونكونفيجوريد_فيلس": "curlylint.cli_test.TestCLI.test_template_tags_cli_unconfigured_fails",
+    "كورليلينت_كلي_تيست_تيست_CLI_تيست_ستدين": "curlylint.cli_test.TestCLI.test_stdin",
+    "كورليلينت_كلي_تيست_تيست_CLI_تيست_ستدين_فيربوس": "curlylint.cli_test.TestCLI.test_stdin_verbose",
+    "كورليلينت_كلي_تيست_تيست_CLI_تيست_علم_هيلب": "curlylint.cli_test.TestCLI.test_flag_help",
+    "كورليلينت_كلي_تيست_تيست_CLI_تيست_نو_علم": "curlylint.cli_test.TestCLI.test_no_flag",
+    "كورليلينت_كلي_تيست_تيست_CLI_ينفوك_كورليلينت": "curlylint.cli_test.TestCLI.invoke_curlylint",
+    "كورليلينت_كلي_ري_كومبيل_ميب_فيربوس": "curlylint.cli.re_compile_maybe_verbose",
+    "كورليلينت_كلي_مسار_يمبتي": "curlylint.cli.path_empty",
+    "كورليلينت_لينت_بارس_ساورك": "curlylint.lint.parse_source",
+    "كورليلينت_لينت_بارس_ملف": "curlylint.lint.parse_file",
+    "كورليلينت_لينت_جلب_بارسي_خطأ_لوكاتيون": "curlylint.lint.get_parsy_error_location",
+    "كورليلينت_لينت_لينت": "curlylint.lint.lint",
+    "كورليلينت_لينت_لينت_واحد": "curlylint.lint.lint_one",
+    "كورليلينت_ملف_ملف": "curlylint.file.File",
+    "كورليلينت_وتيل_تيست_تيست_وتيل": "curlylint.util_test.TestUtil",
+    "كورليلينت_وتيل_تيست_تيست_وتيل_تيست_سطّح": "curlylint.util_test.TestUtil.test_flatten",
+    "كورليلينت_وتيل_سطّح": "curlylint.util.flatten",
+    "كورليلينت_يسوي_تيست_تيست_يسوي": "curlylint.issue_test.TestIssue",
+    "كورليلينت_يسوي_تيست_تيست_يسوي_تيست_فروم_است": "curlylint.issue_test.TestIssue.test_from_ast",
+    "كورليلينت_يسوي_تيست_تيست_يسوي_تيست_فروم_قاموس": "curlylint.issue_test.TestIssue.test_from_dict",
+    "كورليلينت_يسوي_يسوي": "curlylint.issue.Issue",
+    "كورليلينت_يسوي_يسوي_فروم_است": "curlylint.issue.Issue.from_ast",
+    "كورليلينت_يسوي_يسوي_فروم_قاموس": "curlylint.issue.Issue.from_dict",
+    "كورليلينت_يسوي_يسوي_فروم_نود": "curlylint.issue.Issue.from_node",
+    "كورليلينت_يسوي_يسوي_لوكاتيون": "curlylint.issue.IssueLocation",
+    "كورليلينت_يسوي_يسوي_لوكاتيون_فروم_است": "curlylint.issue.IssueLocation.from_ast",
+}
+
+CURLYLINT_CONSTS = {
+    "كورليلينت_روليس_اريا_رول_اريا_رول_ARIA_ROLE": "curlylint.rules.aria_role.aria_role.ARIA_ROLE",
+    "كورليلينت_روليس_تابينديكس_نو_بوسيتيف_تابينديكس_نو_بوسيتيف_تابينديكس_NO_بوسيتيف": "curlylint.rules.tabindex_no_positive.tabindex_no_positive.TABINDEX_NO_POSITIVE",
+    "كورليلينت_روليس_دجانجو_فورمس_رينديرينج_دجانجو_فورمس_رينديرينج_دجانجو_FORMS_رينديرينج": "curlylint.rules.django_forms_rendering.django_forms_rendering.DJANGO_FORMS_RENDERING",
+    "كورليلينت_روليس_ميتا_فيوبورت_ميتا_فيوبورت_META_فيوبورت": "curlylint.rules.meta_viewport.meta_viewport.META_VIEWPORT",
+    "كورليلينت_روليس_نو_اوتوفوكوس_نو_اوتوفوكوس_NO_اوتوفوكوس": "curlylint.rules.no_autofocus.no_autofocus.NO_AUTOFOCUS",
+    "كورليلينت_روليس_هتمل_يملك_لانج_هتمل_يملك_لانج_HTML_HAS_LANG": "curlylint.rules.html_has_lang.html_has_lang.HTML_HAS_LANG",
+    "كورليلينت_روليس_يماج_الت_يماج_الت_IMAGE_ALT": "curlylint.rules.image_alt.image_alt.IMAGE_ALT",
+    "كورليلينت_روليس_يندينت_يندينت_يندينت_2": "curlylint.rules.indent.indent.INDENT",
+    "كورليلينت_كلي_افتراضي_يكسكلوديس": "curlylint.cli.DEFAULT_EXCLUDES",
+    "كورليلينت_كلي_افتراضي_ينكلوديس": "curlylint.cli.DEFAULT_INCLUDES",
+}
+
+IMPORT_MODULES = ['curlylint', 'curlylint.ast', 'curlylint.check', 'curlylint.check_node', 'curlylint.cli', 'curlylint.cli_test', 'curlylint.config', 'curlylint.file', 'curlylint.formatters.compact', 'curlylint.formatters.json', 'curlylint.formatters.stylish', 'curlylint.issue', 'curlylint.issue_test', 'curlylint.lint', 'curlylint.parse', 'curlylint.parse_test', 'curlylint.report', 'curlylint.rule_param', 'curlylint.rules.aria_role.aria_role', 'curlylint.rules.aria_role.aria_role_test', 'curlylint.rules.django_forms_rendering.django_forms_rendering', 'curlylint.rules.django_forms_rendering.django_forms_rendering_test', 'curlylint.rules.html_has_lang.html_has_lang', 'curlylint.rules.html_has_lang.html_has_lang_test', 'curlylint.rules.image_alt.image_alt', 'curlylint.rules.image_alt.image_alt_test', 'curlylint.rules.indent.indent', 'curlylint.rules.meta_viewport.meta_viewport', 'curlylint.rules.meta_viewport.meta_viewport_test', 'curlylint.rules.no_autofocus.no_autofocus', 'curlylint.rules.no_autofocus.no_autofocus_test', 'curlylint.rules.rule_test_case', 'curlylint.rules.tabindex_no_positive.tabindex_no_positive', 'curlylint.rules.tabindex_no_positive.tabindex_no_positive_test', 'curlylint.template_tags_param', 'curlylint.util', 'curlylint.util_test']
+IMPORT_CHECK = r"(?<![\w.])(?:curlylint)\."
+IMPORT_STATEMENT = "import " + ", ".join(IMPORT_MODULES)
+
+CURLYLINT_HELP = [
+    "# curlylint - مكتبة curlylint للغة APL",
+]
+
+_CURLYLINT_TOKEN = re.compile(
+    r"(?P<dot>\.)?"
+    r"(?P<word>(?!\d)[\w\u064B-\u065F\u0670]+)"
+    r"(?P<open>\s*\()?"
+)
+
+USER_NAMES = set()
+
+
+def _curlylint_replace(match):
+    dot = match.group("dot")
+    word = match.group("word")
+    open_paren = match.group("open")
+    if word in USER_NAMES:
+        return match.group(0)
+    if dot:
+        return match.group(0)
+    if word in CURLYLINT_CONSTS:
+        return CURLYLINT_CONSTS[word]
+    if word in CURLYLINT_FUNCS:
+        return CURLYLINT_FUNCS[word] + (open_paren or "")
+    return match.group(0)
+
+
+def CURLYLINT_SUBSTITUTE(text):
+    """يترجم كلمات المكتبة في نص واحد ويُرجع المترجم."""
+    if not text:
+        return text
+    return _CURLYLINT_TOKEN.sub(_curlylint_replace, text)
